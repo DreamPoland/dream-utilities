@@ -72,14 +72,23 @@ public class VersionUtil {
     public static String getMinecraftVersion() {
         try {
             Method getMinecraftVersion = Server.class.getMethod("getMinecraftVersion");
-            return (String) getMinecraftVersion.invoke(Bukkit.getServer());
+            String minecraftVersion = (String) getMinecraftVersion.invoke(Bukkit.getServer());
+            if (minecraftVersion != null) {
+                String normalized = minecraftVersion.split("-")[0].trim();
+                if (!normalized.isEmpty()) {
+                    return normalized;
+                }
+            }
         } catch (Exception ignored) {
         }
 
         try {
             String bukkitVersion = Bukkit.getBukkitVersion();
-            if (bukkitVersion != null && bukkitVersion.contains("-")) {
-                return bukkitVersion.split("-")[0];
+            if (bukkitVersion != null) {
+                String normalized = bukkitVersion.split("-")[0].trim();
+                if (!normalized.isEmpty()) {
+                    return normalized;
+                }
             }
         } catch (Exception ignored) {
         }
@@ -138,10 +147,10 @@ public class VersionUtil {
             final String version = optionalVersion.get();
             try {
                 String[] parts = version.substring(1).split("_");
-                if (parts.length >= 2) {
-                    if ("1".equals(parts[0])) {
-                        return ParseUtil.parseInteger(parts[1]);
-                    }
+                if (parts.length > 1 && "1".equals(parts[0])) {
+                    return ParseUtil.parseInteger(parts[1]);
+                }
+                if (parts.length >= 1) {
                     return ParseUtil.parseInteger(parts[0]);
                 }
             } catch (Exception ignored) {

@@ -21,12 +21,20 @@
  */
 package cc.dreamcode.utilities.bukkit;
 
+import org.bukkit.Bukkit;
+import org.bukkit.Server;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
 
 class VersionUtilTest {
 
@@ -43,5 +51,27 @@ class VersionUtilTest {
     @Test
     void testMinecraftVersionMethods() {
         assertNotNull(VersionUtil.getMinecraftVersion());
+    }
+
+    @Test
+    void testVersionParsingWithSuffixesAndCalVer() {
+        Server server = mock(Server.class);
+        try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
+            bukkit.when(Bukkit::getServer).thenReturn(server);
+
+            when(server.getMinecraftVersion()).thenReturn("26.1-snapshot-1");
+            assertEquals("26.1", VersionUtil.getMinecraftVersion());
+            assertEquals(Optional.of(26), VersionUtil.getVersion());
+            assertTrue(VersionUtil.isSupported(14));
+
+            when(server.getMinecraftVersion()).thenReturn("1.21-pre1");
+            assertEquals("1.21", VersionUtil.getMinecraftVersion());
+            assertEquals(Optional.of(21), VersionUtil.getVersion());
+
+            when(server.getMinecraftVersion()).thenReturn(null);
+            bukkit.when(Bukkit::getBukkitVersion).thenReturn("1.20.6");
+            assertEquals("1.20.6", VersionUtil.getMinecraftVersion());
+            assertEquals(Optional.of(20), VersionUtil.getVersion());
+        }
     }
 }

@@ -38,7 +38,10 @@ public interface ItemNbt {
         return this.getValues(plugin, itemStack)
                 .entrySet()
                 .stream()
-                .filter(entry -> entry.getKey().equals(key) && !entry.getValue().isEmpty())
+                .filter(entry -> entry.getKey() != null
+                        && entry.getKey().equalsIgnoreCase(key)
+                        && entry.getValue() != null
+                        && !entry.getValue().isEmpty())
                 .map(Map.Entry::getValue)
                 .findAny();
     }
@@ -47,7 +50,10 @@ public interface ItemNbt {
         return this.getValues(itemStack)
                 .entrySet()
                 .stream()
-                .filter(entry -> entry.getKey().equals(key) && !entry.getValue().isEmpty())
+                .filter(entry -> entry.getKey() != null
+                        && entry.getKey().equalsIgnoreCase(key)
+                        && entry.getValue() != null
+                        && !entry.getValue().isEmpty())
                 .map(Map.Entry::getValue)
                 .findAny();
     }
